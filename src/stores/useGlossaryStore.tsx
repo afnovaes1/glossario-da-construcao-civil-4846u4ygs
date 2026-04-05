@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, ReactNode } from 'react'
-import { Term } from '@/data/glossary'
+import type { Term } from '@/types'
 
 interface GlossaryState {
   selectedTerm: Term | null

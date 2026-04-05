@@ -1,18 +1,27 @@
 import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { Search, ChevronRight, BookOpen } from 'lucide-react'
-import { CATEGORIES, getRandomTerm, Term } from '@/data/glossary'
 import { useGlossaryStore } from '@/stores/useGlossaryStore'
+import { getRandomTerm } from '@/services/terms'
+import { useStages } from '@/hooks/use-stages'
+import type { Term } from '@/types'
+import { getIconByName } from '@/lib/icons'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
+import { Skeleton } from '@/components/ui/skeleton'
 
 const Index = () => {
   const { setIsSearchOpen, setSelectedTerm } = useGlossaryStore()
+  const { stages, loading: stagesLoading } = useStages()
   const [dailyTerm, setDailyTerm] = useState<Term | null>(null)
+  const [termLoading, setTermLoading] = useState(true)
 
   useEffect(() => {
-    setDailyTerm(getRandomTerm())
+    getRandomTerm().then((term) => {
+      setDailyTerm(term)
+      setTermLoading(false)
+    })
   }, [])
 
   return (
@@ -23,11 +32,11 @@ const Index = () => {
           <BookOpen className="w-4 h-4" />A enciclopédia definitiva da obra
         </div>
         <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight text-primary">
-          Super-Glossário da Construção Civil
+          EngHub - Glossário da Construção
         </h1>
         <p className="text-lg md:text-xl text-muted-foreground leading-relaxed">
-          Domine o vocabulário técnico de engenharia e arquitetura. Explore milhares de termos
-          organizados pelo ciclo de vida da obra.
+          Domine o vocabulário técnico de engenharia e arquitetura. Explore termos organizados pelo
+          ciclo de vida da obra.
         </p>
 
         <div className="pt-4 max-w-xl mx-auto">
@@ -39,19 +48,6 @@ const Index = () => {
             <Search className="mr-2 w-5 h-5" />
             Buscar termos, materiais ou processos...
           </Button>
-          <div className="flex flex-wrap items-center justify-center gap-2 mt-4 text-sm text-muted-foreground">
-            <span>Mais buscados:</span>
-            {['Sapata', 'Gabarito', 'Reboco'].map((term) => (
-              <Badge
-                key={term}
-                variant="secondary"
-                className="cursor-pointer hover:bg-secondary/80"
-                onClick={() => setIsSearchOpen(true)}
-              >
-                {term}
-              </Badge>
-            ))}
-          </div>
         </div>
       </section>
 
@@ -65,37 +61,46 @@ const Index = () => {
             </h2>
           </div>
           <div className="grid sm:grid-cols-2 gap-4">
-            {CATEGORIES.map((category, index) => (
-              <Link key={category.id} to={`/etapa/${category.slug}`} className="group block h-full">
-                <Card className="h-full transition-all duration-300 hover:border-primary/50 hover:shadow-elevation relative overflow-hidden bg-card">
-                  <div className="absolute top-0 left-0 w-1 h-full bg-border group-hover:bg-primary transition-colors" />
-                  <CardHeader className="pb-3 pl-6">
-                    <div className="flex items-center gap-3 mb-2">
-                      <div className="p-2 bg-primary/10 rounded-lg text-primary">
-                        <category.icon className="w-5 h-5" />
-                      </div>
-                      <span className="text-xs font-bold text-muted-foreground uppercase tracking-widest">
-                        Fase 0{index + 1}
-                      </span>
-                    </div>
-                    <CardTitle className="text-lg group-hover:text-primary transition-colors">
-                      {category.name}
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent className="pl-6 pb-6">
-                    <CardDescription className="line-clamp-2">
-                      {category.description}
-                    </CardDescription>
-                  </CardContent>
-                </Card>
-              </Link>
-            ))}
+            {stagesLoading
+              ? Array.from({ length: 4 }).map((_, i) => (
+                  <Skeleton key={i} className="h-40 w-full rounded-xl" />
+                ))
+              : stages.map((stage, index) => {
+                  const Icon = getIconByName(stage.icon_name)
+                  return (
+                    <Link key={stage.id} to={`/etapa/${stage.slug}`} className="group block h-full">
+                      <Card className="h-full transition-all duration-300 hover:border-primary/50 hover:shadow-elevation relative overflow-hidden bg-card">
+                        <div className="absolute top-0 left-0 w-1 h-full bg-border group-hover:bg-primary transition-colors" />
+                        <CardHeader className="pb-3 pl-6">
+                          <div className="flex items-center gap-3 mb-2">
+                            <div className="p-2 bg-primary/10 rounded-lg text-primary">
+                              <Icon className="w-5 h-5" />
+                            </div>
+                            <span className="text-xs font-bold text-muted-foreground uppercase tracking-widest">
+                              Fase 0{index + 1}
+                            </span>
+                          </div>
+                          <CardTitle className="text-lg group-hover:text-primary transition-colors">
+                            {stage.name}
+                          </CardTitle>
+                        </CardHeader>
+                        <CardContent className="pl-6 pb-6">
+                          <CardDescription className="line-clamp-2">
+                            {stage.description}
+                          </CardDescription>
+                        </CardContent>
+                      </Card>
+                    </Link>
+                  )
+                })}
           </div>
         </section>
 
         {/* Sidebar widgets (Daily Term) */}
         <aside className="md:col-span-4 space-y-6">
-          {dailyTerm && (
+          {termLoading ? (
+            <Skeleton className="h-64 w-full rounded-xl" />
+          ) : dailyTerm ? (
             <Card className="border-accent/20 bg-accent/5 shadow-none overflow-hidden">
               <div className="h-1 w-full bg-accent" />
               <CardHeader>
@@ -104,16 +109,19 @@ const Index = () => {
                     variant="outline"
                     className="text-accent border-accent/30 font-semibold bg-background"
                   >
-                    Termo do Dia
+                    Termo em Destaque
                   </Badge>
                 </div>
-                <CardTitle className="text-xl">{dailyTerm.name}</CardTitle>
+                <CardTitle className="text-xl">{dailyTerm.term}</CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
                 <div className="aspect-video rounded-md overflow-hidden bg-muted">
                   <img
-                    src={dailyTerm.imageUrl}
-                    alt={dailyTerm.name}
+                    src={
+                      dailyTerm.illustration_url ||
+                      'https://img.usecurling.com/p/600/400?q=construction%20tools&color=gray'
+                    }
+                    alt={dailyTerm.term}
                     className="w-full h-full object-cover"
                   />
                 </div>
@@ -128,7 +136,7 @@ const Index = () => {
                 </Button>
               </CardContent>
             </Card>
-          )}
+          ) : null}
 
           <Card className="bg-primary text-primary-foreground border-none">
             <CardHeader>

@@ -11,11 +11,13 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from '@/components/ui/sidebar'
-import { CATEGORIES } from '@/data/glossary'
 import { cn } from '@/lib/utils'
+import { useStages } from '@/hooks/use-stages'
+import { getIconByName } from '@/lib/icons'
 
 export function AppSidebar() {
   const location = useLocation()
+  const { stages } = useStages()
 
   return (
     <Sidebar>
@@ -24,8 +26,8 @@ export function AppSidebar() {
           to="/"
           className="flex items-center gap-2 font-bold text-lg tracking-tight hover:opacity-90 transition-opacity"
         >
-          <HardHat className="w-6 h-6 text-accent" />
-          <span>Glossário Civil</span>
+          <HardHat className="w-6 h-6 text-accent shrink-0" />
+          <span className="truncate">EngHub - Glossário</span>
         </Link>
       </SidebarHeader>
       <SidebarContent>
@@ -54,10 +56,11 @@ export function AppSidebar() {
           </SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu className="relative border-l border-border/50 ml-3 pl-3 mt-2 space-y-1">
-              {CATEGORIES.map((category) => {
-                const isActive = location.pathname === `/etapa/${category.slug}`
+              {stages.map((stage) => {
+                const isActive = location.pathname === `/etapa/${stage.slug}`
+                const Icon = getIconByName(stage.icon_name)
                 return (
-                  <SidebarMenuItem key={category.id} className="relative">
+                  <SidebarMenuItem key={stage.id} className="relative">
                     {/* Visual node connector */}
                     <div className="absolute -left-3 top-1/2 w-3 h-px bg-border/50" />
                     <SidebarMenuButton
@@ -68,14 +71,14 @@ export function AppSidebar() {
                         isActive && 'bg-primary/10 text-primary font-medium',
                       )}
                     >
-                      <Link to={`/etapa/${category.slug}`}>
-                        <category.icon
+                      <Link to={`/etapa/${stage.slug}`}>
+                        <Icon
                           className={cn(
-                            'w-4 h-4',
+                            'w-4 h-4 shrink-0',
                             isActive ? 'text-primary' : 'text-muted-foreground',
                           )}
                         />
-                        <span>{category.name}</span>
+                        <span className="truncate">{stage.name}</span>
                       </Link>
                     </SidebarMenuButton>
                   </SidebarMenuItem>

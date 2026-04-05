@@ -1,8 +1,12 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useState, useMemo } from 'react'
 import { useParams, Link } from 'react-router-dom'
-import { LayoutGrid, List, Network } from 'lucide-react'
-import { getCategoryBySlug, getTermsByCategory } from '@/data/glossary'
+import { List, Network } from 'lucide-react'
+import { getStageBySlug } from '@/services/stages'
+import { getTermsByStage } from '@/services/terms'
 import { useGlossaryStore } from '@/stores/useGlossaryStore'
+import { useRealtime } from '@/hooks/use-realtime'
+import { getIconByName } from '@/lib/icons'
+import type { Stage, Term } from '@/types'
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -12,29 +16,66 @@ import {
   BreadcrumbSeparator,
 } from '@/components/ui/breadcrumb'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card'
+import { Card, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
+import { Skeleton } from '@/components/ui/skeleton'
 import { cn } from '@/lib/utils'
 
 type ViewMode = 'list' | 'mindmap'
-type FilterType = 'all' | 'substantivo' | 'verbo'
+type FilterType = 'all' | 'Substantivo' | 'Verbo'
 
 const CategoryPage = () => {
   const { slug } = useParams<{ slug: string }>()
-  const category = useMemo(() => getCategoryBySlug(slug || ''), [slug])
-  const allTerms = useMemo(() => getTermsByCategory(slug || ''), [slug])
+  const [stage, setStage] = useState<Stage | null>(null)
+  const [terms, setTerms] = useState<Term[]>([])
+  const [loading, setLoading] = useState(true)
 
   const { setSelectedTerm } = useGlossaryStore()
-
   const [viewMode, setViewMode] = useState<ViewMode>('list')
   const [filterType, setFilterType] = useState<FilterType>('all')
 
-  const filteredTerms = useMemo(() => {
-    if (filterType === 'all') return allTerms
-    return allTerms.filter((t) => t.type === filterType)
-  }, [allTerms, filterType])
+  const loadData = async () => {
+    if (!slug) return
+    setLoading(true)
+    const s = await getStageBySlug(slug)
+    setStage(s)
+    if (s) {
+      const t = await getTermsByStage(s.id)
+      setTerms(t)
+    }
+    setLoading(false)
+  }
 
-  if (!category) {
+  useEffect(() => {
+    loadData()
+  }, [slug])
+
+  useRealtime('terms', () => {
+    if (stage) {
+      getTermsByStage(stage.id).then(setTerms)
+    }
+  })
+
+  const filteredTerms = useMemo(() => {
+    if (filterType === 'all') return terms
+    return terms.filter((t) => t.type === filterType)
+  }, [terms, filterType])
+
+  if (loading) {
+    return (
+      <div className="container max-w-5xl mx-auto py-8 px-4 space-y-8">
+        <Skeleton className="h-8 w-64" />
+        <Skeleton className="h-32 w-full" />
+        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <Skeleton className="h-32 w-full" />
+          <Skeleton className="h-32 w-full" />
+          <Skeleton className="h-32 w-full" />
+        </div>
+      </div>
+    )
+  }
+
+  if (!stage) {
     return (
       <div className="flex-1 flex items-center justify-center p-8 text-center">
         <div>
@@ -46,6 +87,8 @@ const CategoryPage = () => {
       </div>
     )
   }
+
+  const StageIcon = getIconByName(stage.icon_name)
 
   return (
     <div className="container max-w-5xl mx-auto py-8 px-4 space-y-8 animate-fade-in">
@@ -60,7 +103,7 @@ const CategoryPage = () => {
             </BreadcrumbItem>
             <BreadcrumbSeparator />
             <BreadcrumbItem>
-              <BreadcrumbPage>{category.name}</BreadcrumbPage>
+              <BreadcrumbPage>{stage.name}</BreadcrumbPage>
             </BreadcrumbItem>
           </BreadcrumbList>
         </Breadcrumb>
@@ -69,11 +112,11 @@ const CategoryPage = () => {
           <div className="space-y-2">
             <div className="flex items-center gap-3">
               <div className="p-2.5 bg-primary/10 rounded-xl text-primary">
-                <category.icon className="w-8 h-8" />
+                <StageIcon className="w-8 h-8" />
               </div>
-              <h1 className="text-3xl font-bold tracking-tight text-primary">{category.name}</h1>
+              <h1 className="text-3xl font-bold tracking-tight text-primary">{stage.name}</h1>
             </div>
-            <p className="text-muted-foreground max-w-2xl text-lg">{category.description}</p>
+            <p className="text-muted-foreground max-w-2xl text-lg">{stage.description}</p>
           </div>
         </div>
       </div>
@@ -86,9 +129,9 @@ const CategoryPage = () => {
           className="w-full sm:w-auto"
         >
           <TabsList className="grid w-full grid-cols-3 sm:w-[400px]">
-            <TabsTrigger value="all">Todos ({allTerms.length})</TabsTrigger>
-            <TabsTrigger value="substantivo">Substantivos</TabsTrigger>
-            <TabsTrigger value="verbo">Verbos</TabsTrigger>
+            <TabsTrigger value="all">Todos ({terms.length})</TabsTrigger>
+            <TabsTrigger value="Substantivo">Substantivos</TabsTrigger>
+            <TabsTrigger value="Verbo">Verbos</TabsTrigger>
           </TabsList>
         </Tabs>
 
@@ -138,16 +181,16 @@ const CategoryPage = () => {
                   <Badge
                     variant="secondary"
                     className={
-                      term.type === 'substantivo'
+                      term.type === 'Substantivo'
                         ? 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300'
                         : 'bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-300'
                     }
                   >
-                    {term.type === 'substantivo' ? 'Sub.' : 'Ver.'}
+                    {term.type === 'Substantivo' ? 'Sub.' : 'Ver.'}
                   </Badge>
                 </div>
                 <CardTitle className="text-lg group-hover:text-primary transition-colors">
-                  {term.name}
+                  {term.term}
                 </CardTitle>
                 <CardDescription className="line-clamp-2 mt-2 text-sm">
                   {term.definition}
@@ -161,7 +204,7 @@ const CategoryPage = () => {
           {/* Central Root Node */}
           <div className="relative z-10 mb-16">
             <div className="px-6 py-3 bg-primary text-primary-foreground font-bold rounded-full shadow-lg border-4 border-background">
-              {category.name}
+              {stage.name}
             </div>
             {/* Main vertical line */}
             <div className="absolute top-full left-1/2 w-0.5 h-16 bg-border -translate-x-1/2" />
@@ -184,13 +227,13 @@ const CategoryPage = () => {
                 <div
                   className={cn(
                     'px-4 py-2 rounded-lg border-2 bg-background shadow-sm text-center w-full transition-all group-hover:-translate-y-1 group-hover:shadow-md',
-                    term.type === 'substantivo'
+                    term.type === 'Substantivo'
                       ? 'border-blue-200 group-hover:border-blue-500'
                       : 'border-orange-200 group-hover:border-orange-500',
                   )}
                 >
-                  <span className="font-semibold text-sm block truncate" title={term.name}>
-                    {term.name}
+                  <span className="font-semibold text-sm block truncate" title={term.term}>
+                    {term.term}
                   </span>
                   <span className="text-[10px] text-muted-foreground uppercase">{term.type}</span>
                 </div>
