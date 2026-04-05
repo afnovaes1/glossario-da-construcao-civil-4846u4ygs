@@ -6,23 +6,33 @@ import Index from './pages/Index'
 import NotFound from './pages/NotFound'
 import Layout from './components/Layout'
 import CategoryPage from './pages/CategoryPage'
+import Login from './pages/Login'
+import Onboarding from './pages/Onboarding'
+import { ProtectedRoute } from './components/ProtectedRoute'
 import { GlossaryProvider } from './stores/useGlossaryStore'
+import { AuthProvider } from './hooks/use-auth'
 
 const App = () => (
   <BrowserRouter future={{ v7_startTransition: false, v7_relativeSplatPath: false }}>
-    <TooltipProvider>
-      <Toaster />
-      <Sonner />
-      <GlossaryProvider>
-        <Routes>
-          <Route element={<Layout />}>
-            <Route path="/" element={<Index />} />
-            <Route path="/etapa/:slug" element={<CategoryPage />} />
-          </Route>
-          <Route path="*" element={<NotFound />} />
-        </Routes>
-      </GlossaryProvider>
-    </TooltipProvider>
+    <AuthProvider>
+      <TooltipProvider>
+        <Toaster />
+        <Sonner />
+        <GlossaryProvider>
+          <Routes>
+            <Route path="/login" element={<Login />} />
+            <Route element={<ProtectedRoute />}>
+              <Route path="/onboarding" element={<Onboarding />} />
+              <Route element={<Layout />}>
+                <Route path="/" element={<Index />} />
+                <Route path="/etapa/:slug" element={<CategoryPage />} />
+              </Route>
+            </Route>
+            <Route path="*" element={<NotFound />} />
+          </Routes>
+        </GlossaryProvider>
+      </TooltipProvider>
+    </AuthProvider>
   </BrowserRouter>
 )
 

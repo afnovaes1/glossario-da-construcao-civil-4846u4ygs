@@ -3,6 +3,7 @@ import { SidebarProvider, SidebarTrigger } from '@/components/ui/sidebar'
 import { AppSidebar } from './AppSidebar'
 import { GlobalSearch } from './GlobalSearch'
 import { TermDetailSheet } from './TermDetailSheet'
+import { UserMenu } from './UserMenu'
 
 export default function Layout() {
   return (
@@ -16,6 +17,7 @@ export default function Layout() {
             <div className="flex-1 flex justify-end md:justify-start ml-2">
               <GlobalSearch />
             </div>
+            <UserMenu />
           </header>
 
           {/* Main Content Area */}
