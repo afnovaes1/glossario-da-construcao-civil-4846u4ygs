@@ -48,9 +48,20 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
   const signInWithGoogle = async () => {
     try {
-      await pb.collection('users').authWithOAuth2({ provider: 'google' })
+      const authMethods = await pb.collection('users').listAuthMethods()
+      const google = authMethods.oauth2.providers.find((p: any) => p.name === 'google')
+      if (google) {
+        localStorage.setItem('google_provider', JSON.stringify(google))
+        const redirectUrl = window.location.origin + '/auth-redirect'
+        window.location.href = google.authUrl + redirectUrl
+        // Prevents further execution while redirecting
+        await new Promise(() => {})
+      } else {
+        console.error('Available providers:', authMethods.oauth2.providers)
+        throw new Error('Provedor Google não está configurado no servidor.')
+      }
     } catch (error) {
-      console.error('Google login failed:', error)
+      console.error('Google login initiation failed:', error)
       throw error
     }
   }

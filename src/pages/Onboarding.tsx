@@ -138,21 +138,28 @@ export default function Onboarding() {
                     const type = form.getValues('professional_type')
 
                     if (type === 'CREA') {
-                      val = val.replace(/\D/g, '').slice(0, 10)
-                      if (val.length > 9) {
-                        val = val.replace(/^(\d{9})(\d{1})$/, '$1-$2')
+                      const cleaned = val.replace(/\D/g, '').slice(0, 10)
+                      if (cleaned.length > 9) {
+                        val = cleaned.slice(0, 9) + '-' + cleaned.slice(9)
+                      } else {
+                        val = cleaned
                       }
                     } else if (type === 'CAU') {
-                      val = val.toUpperCase().replace(/[^A0-9]/g, '')
-                      if (val.length > 0 && !val.startsWith('A')) {
-                        val = 'A' + val.replace(/A/g, '')
+                      let cleaned = val.toUpperCase().replace(/[^A0-9]/g, '')
+                      if (cleaned.length > 0 && !cleaned.startsWith('A')) {
+                        cleaned = 'A' + cleaned.replace(/A/g, '')
                       }
-                      const letters = val.slice(0, 1)
-                      let numbers = val.slice(1).replace(/\D/g, '').slice(0, 6)
-                      if (numbers.length > 5) {
-                        numbers = numbers.replace(/^(\d{5})(\d{1})$/, '$1-$2')
+                      if (cleaned.length > 0) {
+                        const firstChar = cleaned.charAt(0)
+                        const restDigits = cleaned.slice(1).replace(/\D/g, '').slice(0, 6)
+                        if (restDigits.length > 5) {
+                          val = firstChar + restDigits.slice(0, 5) + '-' + restDigits.slice(5)
+                        } else {
+                          val = firstChar + restDigits
+                        }
+                      } else {
+                        val = ''
                       }
-                      val = letters + numbers
                     }
 
                     field.onChange(val)
