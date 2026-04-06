@@ -4,7 +4,7 @@ import { AuthModel } from 'pocketbase'
 
 interface AuthContextType {
   user: AuthModel | null
-  signInWithGoogle: () => Promise<void>
+  signUp: (data: any) => Promise<void>
   signOut: () => void
   loading: boolean
 }
@@ -46,11 +46,15 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     }
   }, [])
 
-  const signInWithGoogle = async () => {
+  const signUp = async (data: any) => {
     try {
-      await pb.collection('users').authWithOAuth2({ provider: 'google' })
+      await pb.collection('users').create({
+        ...data,
+        passwordConfirm: data.passwordConfirm,
+      })
+      await pb.collection('users').authWithPassword(data.email, data.password)
     } catch (error) {
-      console.error('Google login failed:', error)
+      console.error('Sign up failed:', error)
       throw error
     }
   }
@@ -60,7 +64,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   }
 
   return (
-    <AuthContext.Provider value={{ user, signInWithGoogle, signOut, loading }}>
+    <AuthContext.Provider value={{ user, signUp, signOut, loading }}>
       {children}
     </AuthContext.Provider>
   )

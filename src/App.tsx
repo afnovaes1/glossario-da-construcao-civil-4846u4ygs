@@ -7,6 +7,7 @@ import NotFound from './pages/NotFound'
 import Layout from './components/Layout'
 import CategoryPage from './pages/CategoryPage'
 import Login from './pages/Login'
+import Register from './pages/Register'
 import AuthRedirect from './pages/AuthRedirect'
 import Onboarding from './pages/Onboarding'
 import { ProtectedRoute } from './components/ProtectedRoute'
@@ -22,6 +23,7 @@ const App = () => (
         <GlossaryProvider>
           <Routes>
             <Route path="/login" element={<Login />} />
+            <Route path="/register" element={<Register />} />
             <Route path="/auth-redirect" element={<AuthRedirect />} />
             <Route element={<ProtectedRoute />}>
               <Route path="/onboarding" element={<Onboarding />} />
