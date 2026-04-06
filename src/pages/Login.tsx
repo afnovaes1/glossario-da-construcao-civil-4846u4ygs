@@ -3,12 +3,52 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Navigate } from 'react-router-dom'
 import { HardHat } from 'lucide-react'
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { toast } from 'sonner'
+import pb from '@/lib/pocketbase/client'
 
 export default function Login() {
   const { user, signInWithGoogle } = useAuth()
   const [isLoading, setIsLoading] = useState(false)
+
+  useEffect(() => {
+    const processOAuth2Redirect = async () => {
+      const params = new URLSearchParams(window.location.search)
+      const code = params.get('code')
+      const state = params.get('state')
+      const providerStr = localStorage.getItem('google_provider')
+
+      if (code && state && providerStr) {
+        setIsLoading(true)
+        try {
+          const provider = JSON.parse(providerStr)
+          if (state !== provider.state) {
+            throw new Error('State mismatch')
+          }
+
+          await pb
+            .collection('users')
+            .authWithOAuth2Code(
+              provider.name,
+              code,
+              provider.codeVerifier,
+              window.location.origin + '/login',
+            )
+
+          toast.success('Login realizado com sucesso!')
+        } catch (error) {
+          console.error(error)
+          toast.error('Erro ao finalizar o login seguro.')
+        } finally {
+          localStorage.removeItem('google_provider')
+          window.history.replaceState({}, document.title, '/login')
+          setIsLoading(false)
+        }
+      }
+    }
+
+    processOAuth2Redirect()
+  }, [])
 
   if (user) {
     const needsOnboarding = !user.professional_type || !user.registration_number
@@ -20,16 +60,30 @@ export default function Login() {
     try {
       await signInWithGoogle()
       toast.success('Login realizado com sucesso!')
-    } catch (error: any) {
-      // Ignore the error if the user manually closed the OAuth popup (isAbort)
-      if (!error?.isAbort) {
-        toast.error('Erro ao fazer login com Google.', {
-          description:
-            'Certifique-se de que os pop-ups do navegador estão permitidos para este site.',
-        })
-      }
-    } finally {
       setIsLoading(false)
+    } catch (error: any) {
+      if (error?.isAbort) {
+        setIsLoading(false)
+        return
+      }
+
+      toast.error('Aviso de pop-up', {
+        description: 'Iniciando login seguro via redirecionamento...',
+      })
+
+      try {
+        const authMethods = await pb.collection('users').listAuthMethods()
+        const google = authMethods.oauth2.providers.find((p: any) => p.name === 'google')
+        if (google) {
+          localStorage.setItem('google_provider', JSON.stringify(google))
+          window.location.href = google.authUrl + window.location.origin + '/login'
+        } else {
+          setIsLoading(false)
+        }
+      } catch (e) {
+        toast.error('Erro ao iniciar redirecionamento.')
+        setIsLoading(false)
+      }
     }
   }
 

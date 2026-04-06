@@ -34,10 +34,10 @@ const formSchema = z
   })
   .superRefine((data, ctx) => {
     if (data.professional_type === 'CREA') {
-      if (!/^\d{1,10}-\d$/.test(data.registration_number)) {
+      if (!/^\d{9}-\d$/.test(data.registration_number)) {
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
-          message: 'Formato inválido. Digite até 10 números seguidos de 1 número após o traço.',
+          message: 'Formato CREA inválido. Ex: 123456789-0',
           path: ['registration_number'],
         })
       }
@@ -136,11 +136,11 @@ export default function Onboarding() {
                   const handleValueChange = (e: React.ChangeEvent<HTMLInputElement>) => {
                     let val = e.target.value
                     const type = form.getValues('professional_type')
+
                     if (type === 'CREA') {
-                      val = val.replace(/\D/g, '')
-                      if (val.length > 11) val = val.slice(0, 11)
-                      if (val.length > 1) {
-                        val = val.replace(/(\d+)(\d{1})$/, '$1-$2')
+                      val = val.replace(/\D/g, '').slice(0, 10)
+                      if (val.length > 9) {
+                        val = val.replace(/^(\d{9})(\d{1})$/, '$1-$2')
                       }
                     } else if (type === 'CAU') {
                       val = val.toUpperCase().replace(/[^A0-9]/g, '')
@@ -150,10 +150,11 @@ export default function Onboarding() {
                       const letters = val.slice(0, 1)
                       let numbers = val.slice(1).replace(/\D/g, '').slice(0, 6)
                       if (numbers.length > 5) {
-                        numbers = numbers.replace(/(\d{5})(\d{1})$/, '$1-$2')
+                        numbers = numbers.replace(/^(\d{5})(\d{1})$/, '$1-$2')
                       }
                       val = letters + numbers
                     }
+
                     field.onChange(val)
                   }
 
