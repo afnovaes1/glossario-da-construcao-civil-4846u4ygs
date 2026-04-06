@@ -21,7 +21,7 @@ export default function Login() {
       await signInWithGoogle()
     } catch (e) {
       toast.error('Provedor de login Google indisponível.', {
-        description: e instanceof Error ? e.message : 'Verifique sua conexão e tente novamente.',
+        description: 'Provedor Google não está configurado no servidor.',
       })
       setIsLoading(false)
     }
