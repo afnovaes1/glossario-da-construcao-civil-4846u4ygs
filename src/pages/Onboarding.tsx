@@ -25,12 +25,32 @@ import {
 } from '@/components/ui/select'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 
-const formSchema = z.object({
-  professional_type: z.enum(['CREA', 'CAU'], {
-    required_error: 'Selecione o tipo de registro.',
-  }),
-  registration_number: z.string().min(1, 'O número do registro é obrigatório.'),
-})
+const formSchema = z
+  .object({
+    professional_type: z.enum(['CREA', 'CAU'], {
+      required_error: 'Selecione o tipo de registro.',
+    }),
+    registration_number: z.string().min(1, 'O número do registro é obrigatório.'),
+  })
+  .superRefine((data, ctx) => {
+    if (data.professional_type === 'CREA') {
+      if (!/^\d{1,10}-\d$/.test(data.registration_number)) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: 'Formato inválido. Digite até 10 números seguidos de 1 número após o traço.',
+          path: ['registration_number'],
+        })
+      }
+    } else if (data.professional_type === 'CAU') {
+      if (!/^A\d{5}-\d$/.test(data.registration_number)) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: 'Formato CAU inválido. Ex: A12345-6',
+          path: ['registration_number'],
+        })
+      }
+    }
+  })
 
 type FormValues = z.infer<typeof formSchema>
 
@@ -41,6 +61,7 @@ export default function Onboarding() {
 
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
+    mode: 'onChange',
     defaultValues: {
       professional_type: undefined,
       registration_number: '',
@@ -85,7 +106,14 @@ export default function Onboarding() {
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Tipo de Profissional</FormLabel>
-                    <Select onValueChange={field.onChange} defaultValue={field.value}>
+                    <Select
+                      onValueChange={(val) => {
+                        field.onChange(val)
+                        form.setValue('registration_number', '')
+                        form.clearErrors('registration_number')
+                      }}
+                      defaultValue={field.value}
+                    >
                       <FormControl>
                         <SelectTrigger>
                           <SelectValue placeholder="Selecione CREA ou CAU" />
@@ -104,18 +132,55 @@ export default function Onboarding() {
               <FormField
                 control={form.control}
                 name="registration_number"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Número de Registro</FormLabel>
-                    <FormControl>
-                      <Input placeholder="Ex: 123456789-0" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
+                render={({ field }) => {
+                  const handleValueChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+                    let val = e.target.value
+                    const type = form.getValues('professional_type')
+                    if (type === 'CREA') {
+                      val = val.replace(/\D/g, '')
+                      if (val.length > 11) val = val.slice(0, 11)
+                      if (val.length > 1) {
+                        val = val.replace(/(\d+)(\d{1})$/, '$1-$2')
+                      }
+                    } else if (type === 'CAU') {
+                      val = val.toUpperCase().replace(/[^A0-9]/g, '')
+                      if (val.length > 0 && !val.startsWith('A')) {
+                        val = 'A' + val.replace(/A/g, '')
+                      }
+                      const letters = val.slice(0, 1)
+                      let numbers = val.slice(1).replace(/\D/g, '').slice(0, 6)
+                      if (numbers.length > 5) {
+                        numbers = numbers.replace(/(\d{5})(\d{1})$/, '$1-$2')
+                      }
+                      val = letters + numbers
+                    }
+                    field.onChange(val)
+                  }
+
+                  const type = form.watch('professional_type')
+
+                  return (
+                    <FormItem>
+                      <FormLabel>Número de Registro</FormLabel>
+                      <FormControl>
+                        <Input
+                          placeholder={type === 'CAU' ? 'Ex: A12345-6' : 'Ex: 123456789-0'}
+                          {...field}
+                          onChange={handleValueChange}
+                          disabled={!type}
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )
+                }}
               />
 
-              <Button type="submit" className="w-full" disabled={isLoading}>
+              <Button
+                type="submit"
+                className="w-full"
+                disabled={isLoading || !form.formState.isValid}
+              >
                 {isLoading ? 'Salvando...' : 'Concluir Acesso'}
               </Button>
             </form>

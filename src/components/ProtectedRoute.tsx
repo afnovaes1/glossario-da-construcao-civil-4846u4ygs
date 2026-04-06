@@ -7,7 +7,7 @@ export function ProtectedRoute() {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center min-h-screen bg-background">
+      <div className="min-h-screen flex items-center justify-center bg-muted/30">
         <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
       </div>
     )
@@ -17,18 +17,15 @@ export function ProtectedRoute() {
     return <Navigate to="/login" state={{ from: location }} replace />
   }
 
-  const hasProfessionalData = !!(user.professional_type && user.registration_number)
+  const needsOnboarding = !user.professional_type || !user.registration_number
 
-  // If user doesn't have data and is NOT on onboarding, redirect to onboarding
-  if (!hasProfessionalData && location.pathname !== '/onboarding') {
+  if (needsOnboarding && location.pathname !== '/onboarding') {
     return <Navigate to="/onboarding" replace />
   }
 
-  // If user HAS data and IS on onboarding, redirect to home
-  if (hasProfessionalData && location.pathname === '/onboarding') {
+  if (!needsOnboarding && location.pathname === '/onboarding') {
     return <Navigate to="/" replace />
   }
 
-  // Otherwise, render the requested protected route
   return <Outlet />
 }

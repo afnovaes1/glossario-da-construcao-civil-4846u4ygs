@@ -11,7 +11,8 @@ export default function Login() {
   const [isLoading, setIsLoading] = useState(false)
 
   if (user) {
-    return <Navigate to="/" replace />
+    const needsOnboarding = !user.professional_type || !user.registration_number
+    return <Navigate to={needsOnboarding ? '/onboarding' : '/'} replace />
   }
 
   const handleLogin = async () => {
@@ -22,7 +23,10 @@ export default function Login() {
     } catch (error: any) {
       // Ignore the error if the user manually closed the OAuth popup (isAbort)
       if (!error?.isAbort) {
-        toast.error('Erro ao fazer login com Google. Tente novamente.')
+        toast.error('Erro ao fazer login com Google.', {
+          description:
+            'Certifique-se de que os pop-ups do navegador estão permitidos para este site.',
+        })
       }
     } finally {
       setIsLoading(false)
