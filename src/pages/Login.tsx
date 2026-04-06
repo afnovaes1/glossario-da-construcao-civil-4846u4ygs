@@ -8,7 +8,7 @@ import { toast } from 'sonner'
 import pb from '@/lib/pocketbase/client'
 
 export default function Login() {
-  const { user, signInWithGoogle } = useAuth()
+  const { user } = useAuth()
   const [isLoading, setIsLoading] = useState(false)
 
   useEffect(() => {
@@ -58,32 +58,18 @@ export default function Login() {
   const handleLogin = async () => {
     setIsLoading(true)
     try {
-      await signInWithGoogle()
-      toast.success('Login realizado com sucesso!')
+      const authMethods = await pb.collection('users').listAuthMethods()
+      const google = authMethods.oauth2.providers.find((p: any) => p.name === 'google')
+      if (google) {
+        localStorage.setItem('google_provider', JSON.stringify(google))
+        window.location.href = google.authUrl + window.location.origin + '/login'
+      } else {
+        toast.error('Provedor de login Google indisponível.')
+        setIsLoading(false)
+      }
+    } catch (e) {
+      toast.error('Erro ao iniciar o redirecionamento de login.')
       setIsLoading(false)
-    } catch (error: any) {
-      if (error?.isAbort) {
-        setIsLoading(false)
-        return
-      }
-
-      toast.error('Aviso de pop-up', {
-        description: 'Iniciando login seguro via redirecionamento...',
-      })
-
-      try {
-        const authMethods = await pb.collection('users').listAuthMethods()
-        const google = authMethods.oauth2.providers.find((p: any) => p.name === 'google')
-        if (google) {
-          localStorage.setItem('google_provider', JSON.stringify(google))
-          window.location.href = google.authUrl + window.location.origin + '/login'
-        } else {
-          setIsLoading(false)
-        }
-      } catch (e) {
-        toast.error('Erro ao iniciar redirecionamento.')
-        setIsLoading(false)
-      }
     }
   }
 
