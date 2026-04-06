@@ -57,8 +57,11 @@ const CategoryPage = () => {
   })
 
   const filteredTerms = useMemo(() => {
-    if (filterType === 'all') return terms
-    return terms.filter((t) => t.type === filterType)
+    let result = terms
+    if (filterType !== 'all') {
+      result = terms.filter((t) => t.type === filterType)
+    }
+    return result.sort((a, b) => a.term.localeCompare(b.term))
   }, [terms, filterType])
 
   if (loading) {
