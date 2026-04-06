@@ -189,7 +189,7 @@ export default function Onboarding() {
                 className="w-full"
                 disabled={isLoading || !form.formState.isValid}
               >
-                {isLoading ? 'Salvando...' : 'Salvar'}
+                {isLoading ? 'Salvando...' : 'Concluir Cadastro'}
               </Button>
             </form>
           </Form>

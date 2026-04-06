@@ -33,10 +33,20 @@ export default function AuthRedirect() {
           .collection('users')
           .authWithOAuth2Code(provider.name, code, provider.codeVerifier, redirectUrl)
 
+        let user = authData.record
+        if (authData.meta) {
+          const updateData: any = {}
+          if (!user.name && authData.meta.name) {
+            updateData.name = authData.meta.name
+          }
+          if (Object.keys(updateData).length > 0) {
+            user = await pb.collection('users').update(user.id, updateData)
+          }
+        }
+
         toast.success('Login realizado com sucesso!')
 
         // Check for onboarding requirements
-        const user = authData.record
         const needsOnboarding = !user.professional_type || !user.registration_number
         navigate(needsOnboarding ? '/onboarding' : '/', { replace: true })
       } catch (error) {
