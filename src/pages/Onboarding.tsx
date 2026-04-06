@@ -70,7 +70,7 @@ export default function Onboarding() {
     <div className="min-h-screen flex items-center justify-center bg-muted/30 p-4">
       <Card className="w-full max-w-md shadow-lg border-primary/10">
         <CardHeader>
-          <CardTitle className="text-2xl font-bold">Completar Cadastro</CardTitle>
+          <CardTitle className="text-2xl font-bold">Perfil Profissional</CardTitle>
           <CardDescription>
             Precisamos de algumas informações profissionais para liberar seu acesso ao glossário
             EngHub.
@@ -84,7 +84,7 @@ export default function Onboarding() {
                 name="professional_type"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Tipo de Registro Profissional</FormLabel>
+                    <FormLabel>Tipo de Profissional</FormLabel>
                     <Select onValueChange={field.onChange} defaultValue={field.value}>
                       <FormControl>
                         <SelectTrigger>
@@ -106,7 +106,7 @@ export default function Onboarding() {
                 name="registration_number"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Número do Registro (CREA/CAU)</FormLabel>
+                    <FormLabel>Número de Registro</FormLabel>
                     <FormControl>
                       <Input placeholder="Ex: 123456789-0" {...field} />
                     </FormControl>
@@ -116,7 +116,7 @@ export default function Onboarding() {
               />
 
               <Button type="submit" className="w-full" disabled={isLoading}>
-                {isLoading ? 'Salvando...' : 'Concluir Cadastro'}
+                {isLoading ? 'Salvando...' : 'Concluir Acesso'}
               </Button>
             </form>
           </Form>

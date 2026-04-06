@@ -19,8 +19,11 @@ export default function Login() {
     try {
       await signInWithGoogle()
       toast.success('Login realizado com sucesso!')
-    } catch (error) {
-      toast.error('Erro ao fazer login com Google. Tente novamente.')
+    } catch (error: any) {
+      // Ignore the error if the user manually closed the OAuth popup (isAbort)
+      if (!error?.isAbort) {
+        toast.error('Erro ao fazer login com Google. Tente novamente.')
+      }
     } finally {
       setIsLoading(false)
     }
