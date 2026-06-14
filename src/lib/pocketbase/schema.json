@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-04-06T11:38:53.071Z",
+  "generatedAt": "2026-04-06T11:41:45.137Z",
   "collections": [
     {
       "name": "users",
@@ -29,21 +29,29 @@
           "type": "autodate",
           "required": false,
           "system": false,
-          "autodateTriggers": ["onCreate"]
+          "autodateTriggers": [
+            "onCreate"
+          ]
         },
         {
           "name": "updated",
           "type": "autodate",
           "required": false,
           "system": false,
-          "autodateTriggers": ["onCreate", "onUpdate"]
+          "autodateTriggers": [
+            "onCreate",
+            "onUpdate"
+          ]
         },
         {
           "name": "professional_type",
           "type": "select",
           "required": false,
           "system": false,
-          "selectValues": ["CREA", "CAU"]
+          "selectValues": [
+            "CREA",
+            "CAU"
+          ]
         },
         {
           "name": "registration_number",
@@ -103,14 +111,19 @@
           "type": "autodate",
           "required": false,
           "system": false,
-          "autodateTriggers": ["onCreate"]
+          "autodateTriggers": [
+            "onCreate"
+          ]
         },
         {
           "name": "updated",
           "type": "autodate",
           "required": false,
           "system": false,
-          "autodateTriggers": ["onCreate", "onUpdate"]
+          "autodateTriggers": [
+            "onCreate",
+            "onUpdate"
+          ]
         }
       ],
       "indexes": []
@@ -143,7 +156,10 @@
           "type": "select",
           "required": true,
           "system": false,
-          "selectValues": ["Substantivo", "Verbo"]
+          "selectValues": [
+            "Substantivo",
+            "Verbo"
+          ]
         },
         {
           "name": "stage_id",
@@ -163,14 +179,19 @@
           "type": "autodate",
           "required": false,
           "system": false,
-          "autodateTriggers": ["onCreate"]
+          "autodateTriggers": [
+            "onCreate"
+          ]
         },
         {
           "name": "updated",
           "type": "autodate",
           "required": false,
           "system": false,
-          "autodateTriggers": ["onCreate", "onUpdate"]
+          "autodateTriggers": [
+            "onCreate",
+            "onUpdate"
+          ]
         }
       ],
       "indexes": []
